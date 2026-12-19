@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+*.log
+dist/
+*.db
+*.sqlite
+**/auth_info*/
+**/.wwebjs_auth/
+**/.wwebjs_cache/
+**/session*/
+**/sessions/

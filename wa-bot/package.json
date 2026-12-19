@@ -1,0 +1,17 @@
+{
+  "name": "remiblox-wa-bot",
+  "version": "1.0.0",
+  "description": "Isolated ultra-stable WhatsApp notification bot for REMIBLOX (Port 3004)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.16",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "pino": "^9.5.0",
+    "qrcode": "^1.5.4"
+  }
+}
