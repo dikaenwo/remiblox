@@ -157,12 +157,7 @@ class WaBotService
 
         // Tell the bot when a paid order will NOT be auto-sent, so admin is alerted to send it manually
         if ($event === 'paid') {
-            $manualReason = null;
-            if ($order->age_category === 'under18') {
-                $manualReason = 'under18';
-            } elseif (! RobuxAutoFulfillmentService::isEnabled()) {
-                $manualReason = 'paused';
-            }
+            $manualReason = RobuxAutoFulfillmentService::isEnabled() ? null : 'paused';
             $payload['manualDelivery'] = $manualReason !== null;
             $payload['manualReason'] = $manualReason;
         }

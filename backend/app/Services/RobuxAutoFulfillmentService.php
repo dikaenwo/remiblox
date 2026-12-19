@@ -88,20 +88,6 @@ class RobuxAutoFulfillmentService
 
                 return ['ok' => false, 'skipped' => true, 'reason' => 'auto_fulfill_paused'];
             }
-
-            if ($order->age_category === 'under18') {
-                if ($order->robux_status === null) {
-                    Order::query()
-                        ->where('id', $order->id)
-                        ->whereNull('robux_status')
-                        ->update([
-                            'robux_status' => 'manual_under18',
-                            'robux_error' => 'Akun <18 Tahun: pastikan email orang tua sudah siap, lalu klik Kirim Worker di dashboard admin.',
-                        ]);
-                }
-
-                return ['ok' => false, 'skipped' => true, 'reason' => 'manual_under18'];
-            }
         } else {
             if (in_array((string) $order->robux_status, ['sent', 'partial_sent', 'dispatching', 'queued', 'processing'], true)) {
                 return [
