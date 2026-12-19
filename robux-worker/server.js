@@ -301,10 +301,10 @@ function getAccountWorkerJobs(accountName, username = null, limit = 30) {
     return matched;
 }
 
-// ═══ Daily Transfer Limit Reset Window (08:00 WIB == 09:00 WITA == 01:00 UTC) ═══
+// ═══ Daily Transfer Limit Reset Window (08:00 WITA == 07:00 WIB == 00:00 UTC) ═══
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DAILY_RESET_UTC_HOUR = 1; // 08:00 WIB (UTC+7)
-const DAILY_RESET_LABEL = "Reset 08.00 WIB";
+const DAILY_RESET_UTC_HOUR = 0; // 08:00 WITA (UTC+8) == 07:00 WIB == 00:00 UTC (Roblox daily limit reset)
+const DAILY_RESET_LABEL = "Reset 08.00 WITA";
 
 function getDailyResetWindow(nowMs = Date.now()) {
     const d = new Date(nowMs);
@@ -550,7 +550,7 @@ function computeAccountLimits(accountName, meta) {
             dailyUsed = snap.sent_day_robux;
             dailyRemaining = Math.max(0, dailyLimitCap - dailyUsed);
         } else {
-            // Crossed 08:00 WIB reset before fresh sync -> count only worker sends since 08:00 WIB
+            // Crossed 08:00 WITA reset before fresh sync -> count only worker sends since 08:00 WITA
             const ws = computeWorkerSendStats(accountName, meta.username);
             dailyUsed = ws.sent_day_robux;
             dailyRemaining = Math.max(0, dailyLimitCap - dailyUsed);
@@ -1347,7 +1347,7 @@ async function fetchRobuxWebSnapshot(rawCookie) {
             ? avatarItem.imageUrl
             : null;
 
-    // Collect CurrencyTransfer items; paginate if >100 transfers happened since today's 08:00 WIB reset
+    // Collect CurrencyTransfer items; paginate if >100 transfers happened since today's 08:00 WITA reset
     const hasTransfersApi = Boolean(transfersJson && Array.isArray(transfersJson.data));
     const allTransferItems = hasTransfersApi ? [...transfersJson.data] : [];
     let nextCursor = hasTransfersApi ? transfersJson.nextPageCursor : null;
@@ -1370,7 +1370,7 @@ async function fetchRobuxWebSnapshot(rawCookie) {
     const monthlyLimit = limitsJson && typeof limitsJson.monthlyLimit === "number" ? limitsJson.monthlyLimit : null;
     const perTransferLimit = limitsJson && typeof limitsJson.perTransferLimit === "number" ? limitsJson.perTransferLimit : null;
 
-    // Daily outgoing Robux strictly since latest 08:00 WIB (01:00 UTC) reset
+    // Daily outgoing Robux strictly since latest 08:00 WITA (00:00 UTC) reset
     let sentDaySinceReset = null;
     if (hasTransfersApi) {
         sentDaySinceReset = 0;
@@ -2854,12 +2854,12 @@ function runDailyResetWatchdog() {
         }
     }
     if (clearedAny) saveState();
-    console.log(`🌅 Reset limit harian 08:00 WIB (${curWin.startIso}) — menyinkronkan ulang semua akun...`);
+    console.log(`🌅 Reset limit harian 08:00 WITA (${curWin.startIso}) — menyinkronkan ulang semua akun...`);
     refreshAllWebCookieAccounts({ maxAgeMs: 0 }).catch(() => {});
 }
 
 app.listen(PORT, HOST, () => {
-    console.log(`⚡ REMIBLOX Robux Worker (Pure Web API · Reset Harian 08:00 WIB) — http://${HOST}:${PORT}`);
+    console.log(`⚡ REMIBLOX Robux Worker (Pure Web API · Reset Harian 08:00 WITA) — http://${HOST}:${PORT}`);
     if (!WORKER_SECRET) {
         console.warn("⚠️ ROBUX_WORKER_SECRET belum diset di .env.");
     }
