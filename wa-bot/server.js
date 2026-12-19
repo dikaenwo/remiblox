@@ -764,6 +764,8 @@ app.post("/api/notify-order", async (req, res) => {
             errorReason,
             proofBase64,
             proofCaption,
+            manualDelivery = false,
+            manualReason = null,
         } = req.body || {};
 
         if (!orderCode || !username) {
@@ -780,6 +782,20 @@ app.post("/api/notify-order", async (req, res) => {
         let adminResults = [];
 
         if (event === "paid") {
+            const isManual = manualDelivery === true || manualDelivery === "true";
+            const buyerStatusLine = isManual
+                ? (manualReason === "under18"
+                    ? "⏳ Status: *Akun <18 Tahun — sedang diverifikasi admin, Robux segera dikirim*"
+                    : "⏳ Status: *Sedang diproses admin, Robux segera dikirim*")
+                : "⚡ Status: *Sedang dikirim otomatis (1 detik masuk)*";
+            const adminHeader = isManual
+                ? "🚨 *ORDER LUNAS — PERLU KIRIM MANUAL!*"
+                : "💰 *ORDER MASUK LUNAS — REMIBLOX*";
+            const adminActionLine = isManual
+                ? (manualReason === "under18"
+                    ? "⚠️ Akun *<18 Tahun*: Robux *TIDAK* dikirim otomatis.\n👉 Buka Panel Admin → Pesanan → klik *Kirim Worker* sekarang."
+                    : "⚠️ Pengiriman otomatis sedang *DIJEDA*.\n👉 Buka Panel Admin → Pesanan → klik *Kirim Worker* sekarang.")
+                : "⚙️ Sistem otomatis memproses pengiriman Robux.";
             const buyerMsg = `✨ *PEMBAYARAN DITERIMA — REMIBLOX*
 
 Halo Kak *@${username}*! Pembayaran kamu sudah terkonfirmasi LUNAS ✅
@@ -787,14 +803,14 @@ Halo Kak *@${username}*! Pembayaran kamu sudah terkonfirmasi LUNAS ✅
 🧾 Order ID: *${orderCode}*
 🪙 Nominal: *${fmtRobux}*
 💰 Total Bayar: *${fmtTotal}* (${paymentLabel || "QRIS Otomatis"})
-⚡ Status: *Sedang dikirim otomatis (1 detik masuk)*
+${buyerStatusLine}
 
 Cek status & bukti resi kapan saja:
 ${trackUrl}
 
 Terima kasih sudah berbelanja di *REMIBLOX* 👑`;
 
-            const adminMsg = `💰 *ORDER MASUK LUNAS — REMIBLOX*
+            const adminMsg = `${adminHeader}
 
 🧾 Order ID: *${orderCode}*
 👤 Roblox: *@${username}*
@@ -804,7 +820,7 @@ Terima kasih sudah berbelanja di *REMIBLOX* 👑`;
 📧 Email: ${buyerEmail || "-"}
 ⏰ Waktu: ${timestampWita()}
 
-⚙️ Sistem otomatis memproses pengiriman Robux.
+${adminActionLine}
 🔧 Panel Admin: ${SITE_URL}/admin`;
 
             if (cleanBuyerWa) {
